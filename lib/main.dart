@@ -48,7 +48,7 @@ class _MyAppState extends State<MyApp> with SingleTickerProviderStateMixin {
 
   void _increment() {
     setState(() {
-      counter++;
+      counter = (counter < 40) ? counter + 1 : 0;
     });
     _saveState();
   }
@@ -68,41 +68,11 @@ class _MyAppState extends State<MyApp> with SingleTickerProviderStateMixin {
     _saveState();
   }
 
-  Future<void> _reset() async {
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text("Confirm Reset"),
-        content: const Text("Are you sure you want to reset the app?"),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text("Cancel")),
-          TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text("Reset")),
-        ],
-      ),
-    );
-
-    if (confirm == true) {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.clear(); // clears all persisted data
-
-      // 🔹 Update UI immediately
-      setState(() {
-        counter = 0;            // reset counter
-        showFirstImage = true;  // revert to first image
-        isDarkMode = false;     // back to light theme
-      });
-
-      _controller.forward(from: 0);
-
-      // 🔹 Show confirmation
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("App has been reset")),
-      );
-    }
+  void _resetCounter() {
+    setState(() {
+      counter = 0;
+    });
+    _saveState();
   }
 
   @override
@@ -114,15 +84,32 @@ class _MyAppState extends State<MyApp> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      theme: isDarkMode ? ThemeData.dark() : ThemeData.light(),
+      theme: ThemeData(
+        brightness: isDarkMode ? Brightness.dark : Brightness.light,
+        scaffoldBackgroundColor: isDarkMode ? Colors.black : null,
+        appBarTheme: AppBarTheme(backgroundColor: isDarkMode ? Colors.black : null),
+        colorScheme: isDarkMode
+            ? const ColorScheme.dark(
+                primary: Colors.grey,
+                onPrimary: Colors.white,
+                secondary: Colors.grey,
+              )
+            : null,
+      ),
       debugShowCheckedModeBanner: false,
       home: Scaffold(
-        appBar: AppBar(title: const Text(" Cw App")),
+        appBar: AppBar(title: const Text("CwApp")),
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text("Counter: $counter", style: const TextStyle(fontSize: 24)),
+              Text(
+                "Counter: $counter",
+                style: TextStyle(
+                  fontSize: 24,
+                  color: isDarkMode ? Colors.white : Colors.black,
+                ),
+              ),
               const SizedBox(height: 22),
               ElevatedButton(onPressed: _increment, child: const Text("Increment")),
               const SizedBox(height: 22),
@@ -142,11 +129,7 @@ class _MyAppState extends State<MyApp> with SingleTickerProviderStateMixin {
               const SizedBox(height: 22),
               ElevatedButton(onPressed: _toggleTheme, child: const Text("Toggle Themes")),
               const SizedBox(height: 22),
-              ElevatedButton(
-                onPressed: _reset,
-                style: ElevatedButton.styleFrom(backgroundColor: const Color.fromARGB(255, 250, 70, 58)),
-                child: const Text("Reset"),
-              ),
+              ElevatedButton(onPressed: _resetCounter, child: const Text("Reset Counter")),
             ],
           ),
         ),
