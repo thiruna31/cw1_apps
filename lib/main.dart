@@ -23,13 +23,12 @@ class _MyAppState extends State<MyApp> with SingleTickerProviderStateMixin {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 500),
+      duration: const Duration(milliseconds: 700),
     );
     _animation = CurvedAnimation(
       parent: _controller,
       curve: Curves.easeInOut,
     );
-    _controller.forward();
     _loadState();
   }
 
@@ -46,6 +45,7 @@ class _MyAppState extends State<MyApp> with SingleTickerProviderStateMixin {
       showFirstImage = prefs.getBool("showFirstImage") ?? true;
       isDark = prefs.getBool("isDark") ?? false;
     });
+    _controller.forward(from: 0); 
   }
 
   Future<void> _saveState() async {
@@ -65,8 +65,8 @@ class _MyAppState extends State<MyApp> with SingleTickerProviderStateMixin {
   void _toggleImage() {
     setState(() {
       showFirstImage = !showFirstImage;
-      _controller.forward(from: 0);
     });
+    _controller.forward(from: 0);
     _saveState();
   }
 
@@ -97,6 +97,8 @@ class _MyAppState extends State<MyApp> with SingleTickerProviderStateMixin {
                 showFirstImage = true;
                 isDark = false;
               });
+              await _saveState();
+              _controller.forward(from: 0);
               Navigator.pop(context);
             },
             child: const Text("Reset"),
@@ -112,7 +114,7 @@ class _MyAppState extends State<MyApp> with SingleTickerProviderStateMixin {
       debugShowCheckedModeBanner: false,
       theme: isDark ? ThemeData.dark() : ThemeData.light(),
       home: Scaffold(
-        appBar: AppBar(title: const Text(" App")),
+        appBar: AppBar(title: const Text("App")),
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -123,9 +125,9 @@ class _MyAppState extends State<MyApp> with SingleTickerProviderStateMixin {
                 opacity: _animation,
                 child: Image.network(
                   showFirstImage
-                      ? "https://picsum.photos/200/300"
-                      : "https://picsum.photos/200/301",
-                  height: 200,
+                      ? "https://cdn.pixabay.com/photo/2020/04/14/15/04/usa-5043071_640.jpg"
+                      : "https://static5.depositphotos.com/1030296/395/i/450/depositphotos_3958211-stock-photo-new-york-cityscape-tourism-concept.jpg",
+                  height: 220,
                 ),
               ),
               const SizedBox(height: 22),
@@ -142,6 +144,7 @@ class _MyAppState extends State<MyApp> with SingleTickerProviderStateMixin {
                 child: const Text("Toggle Themes"),
               ),
               ElevatedButton(
+                style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
                 onPressed: _reset,
                 child: const Text("Reset"),
               ),
